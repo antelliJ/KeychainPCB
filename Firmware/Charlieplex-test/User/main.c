@@ -27,6 +27,7 @@
 
 // #include "lis3dh.h"
 #include "lis3dh-hardware.h"
+#include "input-polling.h"
 
 
 /* Global define */
@@ -34,6 +35,9 @@
 #define LED_COUNT 8U
 #define SCAN_SLOT_US 300U
 #define CHASE_INTERVAL_US 150000U
+
+// give 10ms time between sensor polls in the led scan
+#define POLL_EVERY_N_SLOTS (10000U / SCAN_SLOT_US)
 
 #define CHASE_RUNS 5U
 #define RAINBOW_CYCLES 3U
@@ -66,6 +70,8 @@
 #define ACCEL_DEADBAND_MG 150 // threshold
 #define DISPLAY_SLOT_US 500
 #define SENSOR_UPDATE_US 10000
+
+
 
 /* Global Variable */
 // Charlieplex hardware vals
@@ -565,6 +571,96 @@ static void sequenceCycle(uint8_t *sequence) {
 }
 
 
+// turn off all leds for safety
+static void lightsOut(void) {
+    LED_AllOff();
+    RGB_OFF();
+}
+
+// init chase anim
+ChaseState chase = {
+    chase_order, sizeof(chase_order) / sizeof(chase_order[0]),
+    0, 0, CHASE_INTERVAL_US, CHASE_INTERVAL_US
+};
+
+// select anim 
+Animation active_animation = {
+    Animation_Chase, &chase
+};
+
+uint32_t elapsed_us = 0;
+uint8_t scan_cursor = 0;
+
+uint8_t sequence = 1;
+
+static void Stage_LedChase(void) {
+
+    uint8_t slots = 0;
+
+    // STAGE 1 - LED CHASE
+    while (chase.completed_runs < CHASE_RUNS) {
+
+        uint8_t frame = active_animation.render(
+            active_animation.state, elapsed_us
+        );
+
+        // stop if completed
+        if (chase.completed_runs >= CHASE_RUNS) break;
+
+        // display frame
+        LED_ScanStep(frame, &scan_cursor);
+
+        // update software clock
+        elapsed_us += SCAN_SLOT_US;
+
+        if (++slots >= POLL_EVERY_N_SLOTS) {
+            slots = 0;
+            Input_Poll();
+        }
+    }
+    chase.completed_runs = 0;
+
+    LED_AllOff();
+}
+
+static void Stage_Rainbow(void) {
+    // STAGE 2 - RGB rainbow
+
+    RGB_Rainbow();
+    Delay_Ms_Poll(100);
+}
+
+static void Stage_Music(void) {
+    // STAGE 3 - BUZZER
+    Buzzer_PlayTune();
+}
+
+// called after every stage, should break if true
+static uint8_t HandleInput(void) {
+    // yum yum yum
+    switch (Input_Consume()) {
+        case IE_SHAKE:
+            lightsOut();
+            sequenceCycle(&sequence);
+            elapsed_us = 0;
+            return 1;
+
+        case IE_TAP_SINGLE:
+            // flash an led or something
+            LED_AllOff();
+            LED_ON(1);
+            Delay_Us(SCAN_SLOT_US);
+            LED_AllOff();
+            return 0;
+        
+        case IE_TAP_DOUBLE:
+            return 0;
+
+        default:
+            return 0; 
+    }
+}
+
 /*********************************************************************
  * @fn      main
  *
@@ -583,20 +679,20 @@ int main(void) {
 
     
 
-    LED_AllOff();
+    // LED_AllOff();
+    // RGB_OFF();
+    lightsOut();
 
-    RGB_OFF();
+    // // init chase anim
+    // ChaseState chase = {
+    //     chase_order, sizeof(chase_order) / sizeof(chase_order[0]),
+    //     0, 0, CHASE_INTERVAL_US, CHASE_INTERVAL_US
+    // };
 
-    // init chase anim
-    ChaseState chase = {
-        chase_order, sizeof(chase_order) / sizeof(chase_order[0]),
-        0, 0, CHASE_INTERVAL_US, CHASE_INTERVAL_US
-    };
-
-    // select anim 
-    Animation active_animation = {
-        Animation_Chase, &chase
-    };
+    // // select anim 
+    // Animation active_animation = {
+    //     Animation_Chase, &chase
+    // };
 
     // To use the other animation:
     /*
@@ -604,79 +700,26 @@ int main(void) {
     active_animation.state = 0;
     */
     
-    uint32_t elapsed_us = 0;
-    uint8_t scan_cursor = 0;
+    
 
-    uint8_t sequence = 1;
+    
     
 
     while (1) {
-        if (sequence==0){
-            // STAGE 1 - LED CHASE
-            while (chase.completed_runs < CHASE_RUNS) {
-
-                uint8_t frame = active_animation.render(
-                    active_animation.state, elapsed_us
-                );
-
-                // stop if completed
-                if (chase.completed_runs >= CHASE_RUNS) break;
-
-                // display frame
-                LED_ScanStep(frame, &scan_cursor);
-
-                // update software clock
-                elapsed_us += SCAN_SLOT_US;
-            }
-            chase.completed_runs = 0;
-
-            LED_AllOff();
-
-            // STAGE 2 - RGB rainbow
-
-            RGB_Rainbow();
-            Delay_Ms(100);
-
-            // tap detection
-            if (LIS3DH_TapAvailable()) {
-                uint8_t event = LIS3DH_ReadTapEvent();
-                if (event & LIS3DH_CLICK_ACTIVE) {
-
-                    // TEMP
-                    // RGB_ShowColor(120, 120, 120);
-                    // Delay_Ms(120);
-                    // RGB_OFF();
-                    LED_ON(1);
-                    Delay_Us(SCAN_SLOT_US);
-                    LED_AllOff();
-
-
-                    if (event & LIS3DH_CLICK_DOUBLE) {
-                        // double tap
-                    }
-
-                    else if (event & LIS3DH_CLICK_SINGLE) {
-                        // single tap
-                        
-                    }
-                    
-                }
-            }
-
-            // shake detection
-            if (LIS3DH_ShakeUpdate(&shake, 350, 20)) {
-                
-            }
-
-            // STAGE 3 - BUZZER
-            Buzzer_PlayTune();
-
+        switch (sequence) {
+        case 0:
+            Stage_LedChase(); if(HandleInput()) break;
+            Stage_Rainbow(); if(HandleInput()) break;
+            Stage_Music(); if(HandleInput()) break;
+            break;
+          
             // END 0_0
-        } else if (sequence == 1) {
+
+        case 1:
             if (errorVisual==0) {
                 Accel_DisplayTask();
-            }
-            else {
+                Input_Poll();
+            } else {
             if (errorVisual == 1) {
             for (uint8_t i=0; i < 125; i++){
             RGB_ShowColor(0, 0, 120);
@@ -713,25 +756,32 @@ int main(void) {
                 sequence = 0;
             }
             }
+            HandleInput();
+            break;
 
             
-        }// if 
-
-        if(LIS3DH_TapAvailable()) {
-            tap = LIS3DH_ReadTapEvent();
-            if (tap & LIS3DH_CLICK_SINGLE) {
-                printf("wow tap");
-                sequence = 0;
-            }
+        default:
+            sequence = 0;
+            break;
+        
         }
 
-        // if(LIS3DH_ShakeUpdate(&shake,1500, 20)) {
-        //     printf("shooketh");
-        //     // sequenceCycle(&sequence);
-        //     // sequence = 1;
-        //     RGB_ShowColor(50, 50, 0);
-        //     RGB_OFF();
+        // if(LIS3DH_TapAvailable()) {
+        //     tap = LIS3DH_ReadTapEvent();
+        //     if (tap & LIS3DH_CLICK_SINGLE) {
+        //         printf("wow tap");
+        //         sequence = 0;
+        //     }
         // }
+
+        if(LIS3DH_ShakeUpdate(&shake,1500, 20)) {
+            // printf("shooketh");
+            lightsOut();
+            sequenceCycle(&sequence);
+            // sequence = 0;
+            // RGB_ShowColor(50, 50, 0);
+            // RGB_OFF();
+        }
     } // while
 }
 

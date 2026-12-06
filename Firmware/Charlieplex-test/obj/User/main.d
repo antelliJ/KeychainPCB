@@ -22,7 +22,7 @@ User/main.o: ../User/main.c \
  c:/Users/josev/OneDrive/Documents/KiCad/projects/HalfLifePCB/Keychain/Firmware/Charlieplex-test/Peripheral/inc/ch32v00x_wwdg.h \
  c:/Users/josev/OneDrive/Documents/KiCad/projects/HalfLifePCB/Keychain/Firmware/Charlieplex-test/Peripheral/inc/ch32v00x_opa.h \
  c:/Users/josev/OneDrive/Documents/KiCad/projects/HalfLifePCB/Keychain/Firmware/Charlieplex-test/Peripheral/inc/ch32v00x.h \
- ../User/lis3dh-hardware.h
+ ../User/lis3dh-hardware.h ../User/input-polling.h
 
 c:/Users/josev/OneDrive/Documents/KiCad/projects/HalfLifePCB/Keychain/Firmware/Charlieplex-test/Debug/debug.h:
 
@@ -71,3 +71,5 @@ c:/Users/josev/OneDrive/Documents/KiCad/projects/HalfLifePCB/Keychain/Firmware/C
 c:/Users/josev/OneDrive/Documents/KiCad/projects/HalfLifePCB/Keychain/Firmware/Charlieplex-test/Peripheral/inc/ch32v00x.h:
 
 ../User/lis3dh-hardware.h:
+
+../User/input-polling.h:
