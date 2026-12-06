@@ -4151,6 +4151,12 @@
 		(uuid "ca717343-e382-41f7-bc26-f31f67bd3777")
 	)
 	(junction
+		(at 99.06 187.96)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "cc9980f1-bf42-4cc8-9786-44df462d5745")
+	)
+	(junction
 		(at 116.84 133.35)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -4980,6 +4986,16 @@
 	)
 	(wire
 		(pts
+			(xy 104.14 189.23) (xy 104.14 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8252e64f-dcc6-4eaa-b777-734827fd1856")
+	)
+	(wire
+		(pts
 			(xy 90.17 187.96) (xy 90.17 180.34)
 		)
 		(stroke
@@ -5237,6 +5253,16 @@
 			(type default)
 		)
 		(uuid "b1f20bef-819d-4a29-bd84-edad0513f122")
+	)
+	(wire
+		(pts
+			(xy 104.14 187.96) (xy 99.06 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b203c36f-9a16-483b-a2ae-8b68f0b499eb")
 	)
 	(wire
 		(pts
@@ -5637,6 +5663,84 @@
 			(justify left bottom)
 		)
 		(uuid "c80e5342-d09c-46ce-9890-e9bf255861ea")
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 104.14 189.23 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(fields_autoplaced yes)
+		(uuid "03634cc5-cf76-46bd-bdad-fc1476347947")
+		(property "Reference" "#PWR017"
+			(at 104.14 195.58 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 104.14 194.31 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 104.14 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 104.14 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 104.14 189.23 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "9a6a7697-c3cb-4375-b894-c03995686a25")
+		)
+		(instances
+			(project "keychainProj"
+				(path "/e6e2aaf7-f887-43da-a319-215922018b95"
+					(reference "#PWR017")
+					(unit 1)
+				)
+			)
+		)
 	)
 	(symbol
 		(lib_id "Connector:Conn_01x04_Pin")
