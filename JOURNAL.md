@@ -10,7 +10,7 @@
 
 | Week | Tier | Hours logged | Entries |
 | --- | --- | --- | --- |
-| Week 1 | Tier 1 | 14.91h | 8 |
+| Week 1 | Tier 1 | 15.91h | 8 |
 
 ## Contents
 
@@ -142,11 +142,11 @@ This should help make the device feel a whole lot more interactive and interesti
 
 ### 2026-12-11: I cut out the old interrupt route since I realized I misinputted the definition on my kicad footprint, so it was routed to Interrupt 2 instead of Interrupt 1, so after shaving off the protective layer
 
-**2h**
+**3h**
 
 I cut out the old interrupt route since I realized I misinputted the definition on my kicad footprint, so it was routed to Interrupt 2 instead of Interrupt 1, so after shaving off the protective layer and cutting the route to the Int2 pin I hand soldered a wire from the raw copper straight to the pin.
 
-The issues with flashing new firmware came up again and I went through the whole process of trying to reinstall the firmware for the programmer and spending so long on a problem that never really existed since eventually I realized one of the data pins just had a dry solder joint, so it probably worked at some point then lost connection later. Fixing that got it uploading perfectly.
+Soon I realized I couldn't upload new code anymore, and since I was able to do so previously I thought there must've been a software issue with one of my drivers updating to a broken version or something. The issues with flashing new firmware came up again and I went through the whole process of trying to reinstall the firmware for the programmer and spending so long on a problem that never really existed since eventually I realized one of the data pins just had a dry solder joint, so it probably worked at some point early on in development then lost connection later. Fixing that got it uploading perfectly.
 
 The dry solder and the rewiring can be seen here:
 
@@ -158,3 +158,18 @@ One time it even was working on the pcb board with that firmware but then it dec
 With this I made a new led sequence that maps the outer leds with the orientation detected by the accelerometer. The led chase animation was modular enough to support multiple leds appearing to be on through a fast refresh rate and persistence of vision.
 
 ![magnitude viewer](https://halflife.hackclub-assets.com/sessions/Xt10ZK7FTi1vKiU37U67a1QQj2rKZWIn/67c477fde58900ad8fcc612aa63931a1066b07551ad6f237bc5cd8bb7cbb4c98.png)
+
+After getting it the accelerometer readings to actually work, I got started on developing the basic functionality that I want, where shaking the device can iterate through the different sequences I have programmed. To make the readings change the current sequence at any point I realized I have to continually poll the readings and incorporate a way for it to escape the current sequence if required.
+Although I2C is pretty fast for my needs, the continual polling and delays included in reading the data now adds enough delay that the persistence of vision trick I used for making it appear multiple leds are lit up looks a bit uglier. I'll have to figure out a way to make the system a bit more intelligent in this regard, maybe by polling fewer times or reducing the delay.
+I also need to more finely tune the thresholds since it is pretty sensitive to things I wouldn't consider shaking, like picking it up. Maybe this also requires a longer poll for more accurate results, but I'm not sure if the current animations can handle longer polls. 
+There also seems to be a bug where shaking into the led chase sequence in particular requires waiting until the device is perfectly still before starting, but I don't see why it is doing that yet not even switching to the other sequences.
+
+I'm trying out making a delay function that polls while delaying but the polling could also make it delay longer than expected...
+
+![image](https://halflife.hackclub-assets.com/sessions/Xt10ZK7FTi1vKiU37U67a1QQj2rKZWIn/f5ff7a2a62c92d381d87d25d7a40eec81f0d5d4c60cc9d193b5c230018a02251.png)
+
+ 
+
+(it doesn't exactly portray well in photo form but I'll show it off in the upcoming 5h video)
+
+![shake](https://halflife.hackclub-assets.com/sessions/Xt10ZK7FTi1vKiU37U67a1QQj2rKZWIn/16feda7ddb5ff00c63680be4e10b1342e70b90c812362dbb4f1d25334337e0eb.png)
